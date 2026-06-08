@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Invisible Market: Data Brokers & Corporate Surveillance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/tabler-icons.min.css">
+<style>
+/* ─── TOKENS ────────────────────────────────────────────────── */
+:root {
+  --bg:       #0a0a08;
+  --bg2:      #111110;
+  --bg3:      #181815;
+  --border:   rgba(220,210,180,0.12);
+  --border2:  rgba(220,210,180,0.22);
+  --text:     #e8e4d8;
+  --text2:    #9a9488;
+  --text3:    #5a5650;
+  --accent:   #e24b4a;
+  --accent2:  #ba7517;
+  --ok:       #1d9e75;
+  --mono:     'IBM Plex Mono', monospace;
+  --sans:     'IBM Plex Sans', sans-serif;
+  --display:  'Bebas Neue', sans-serif;
+  --r:        4px;
+  --r2:       8px;
+}
+
+/* ─── RESET ─────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-weight: 300;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+img { max-width: 100%; border-radius: var(--r); }
+h1,h2,h3,h4 { font-weight: 400; line-height: 1.15; }
+
+/* ─── GRAIN OVERLAY ─────────────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ─── NAV ────────────────────────────────────────────────────── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,10,8,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+  height: 54px;
+}
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-logo span.dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: blink 2s steps(1) infinite;
+}
+@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0} }
+.nav-links {
+  display: flex;
+  gap: 0;
+  list-style: none;
+}
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  padding: 0 14px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  border-left: 1px solid var(--border);
+  transition: color 0.2s, background 0.2s;
+}
+.nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.03); text-decoration: none; }
+.nav-links a.active { color: var(--accent); }
+
+/* ─── SECTIONS ───────────────────────────────────────────────── */
+section {
+  min-height: 100vh;
+  padding: 5rem 2rem 6rem;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+section:last-of-type { border-bottom: none; }
+
+/* ─── SECTION LABELS ─────────────────────────────────────────── */
+.sec-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-tag::before {
+  content: '';
+  width: 24px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.sec-title {
+  font-family: var(--display);
+  font-size: clamp(3rem, 8vw, 7rem);
+  letter-spacing: 0.02em;
+  line-height: 0.95;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+.sec-sub {
+  font-size: 1.05rem;
+  color: var(--text2);
+  max-width: 620px;
+  margin-bottom: 3rem;
+  font-weight: 300;
+}
+
+/* ─── HOME ───────────────────────────────────────────────────── */
+#home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 3rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: var(--display);
+  font-size: clamp(4rem, 13vw, 11rem);
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5rem;
+}
+.hero-title .line-red { color: var(--accent); }
+.hero-title .line-dim { color: var(--text3); }
+.hero-body {
+  max-width: 540px;
+  font-size: 1rem;
+  color: var(--text2);
+  margin-bottom: 2.5rem;
+  line-height: 1.8;
+}
+.hero-author {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 2.5rem;
+}
+.hero-stats {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stat-num {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+/* ─── SCAN LINE DECORATION ───────────────────────────────────── */
+.scanline-deco {
+  position: absolute;
+  right: 0; top: 0;
+  width: 40%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.07;
+}
+.scanline-deco::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(226,75,74,0.8) 3px,
+    rgba(226,75,74,0.8) 4px
+  );
+}
+
+/* ─── RULE DIVIDER ───────────────────────────────────────────── */
+.rule {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem 0;
+}
+
+/* ─── RESEARCH ───────────────────────────────────────────────── */
+.research-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  margin-bottom: 2.5rem;
+}
+.research-cell {
+  background: var(--bg2);
+  padding: 1.75rem;
+}
+.research-cell.span2 {
+  grid-column: span 2;
+}
+.cell-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  display: flex; align-items: center; gap: 8px;
+}
+.cell-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.cell-h {
+  font-family: var(--display);
+  font-size: 1.8rem;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  margin-bottom: 0.75rem;
+}
+.cell-body {
+  font-size: 0.9rem;
+  color: var(--text2);
+  line-height: 1.8;
+}
+.cell-body p + p { margin-top: 0.75rem; }
+.cell-body strong { color: var(--text); font-weight: 500; }
+
+.timeline {
+  position: relative;
+  padding-left: 1.75rem;
+  margin-top: 1.5rem;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 6px; top: 0; bottom: 0;
+  width: 1px;
+  background: var(--border2);
+}
+.tl-item {
+  position: relative;
+  padding-bottom: 1.5rem;
+}
+.tl-item::before {
+  content: '';
+  position: absolute;
+  left: -1.35rem;
+  top: 8px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px rgba(226,75,74,0.5);
+}
+.tl-year {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.tl-text {
+  font-size: 0.88rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.tl-text strong { color: var(--text); }
+
+.implications-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 0.5rem;
+}
+.impl-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+.impl-item i { color: var(--accent); margin-top: 3px; font-size: 14px; flex-shrink: 0; }
+.impl-item strong { color: var(--text); }
+
+/* ─── EXAMPLES ───────────────────────────────────────────────── */
+.examples-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.example-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.example-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.ex-badge {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.ex-source {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+.ex-type {
+  font-family: var(--mono);
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.type-scandal { background: rgba(226,75,74,0.12); color: var(--accent); }
+.type-law { background: rgba(29,158,117,0.12); color: var(--ok); }
+.type-practice { background: rgba(186,117,23,0.12); color: var(--accent2); }
+.type-tech { background: rgba(100,120,200,0.12); color: #8899ee; }
+.ex-body { padding: 16px; }
+.ex-title {
+  font-family: var(--display);
+  font-size: 1.3rem;
+  letter-spacing: 0.03em;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.2;
+}
+.ex-desc {
+  font-size: 0.85rem;
+  color: var(--text2);
+  line-height: 1.75;
+}
+.ex-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-top: 12px;
+}
+.ex-link i { font-size: 12px; }
+
+/* ─── QUICK FACTS / DOSSIER ──────────────────────────────────── */
+.dossier-embed {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* Embedded dossier component styles */
+.dossier-wrap { font-family: var(--sans); padding: 0.5rem 0 1rem; max-width: 100%; }
+.dossier-header {
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  background: rgba(136,135,128,0.05);
+  position: relative;
+  overflow: hidden;
+}
+.dossier-header::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 180px; height: 100%;
+  background: repeating-linear-gradient(90deg, transparent, transparent 7px, var(--border) 7px, var(--border) 8px);
+  opacity: 0.4;
+}
+.dossier-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.pulse-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.dossier-title { font-family: var(--mono); font-size: 20px; font-weight: 600; color: var(--text); margin: 0 0 4px; }
+.dossier-sub { font-size: 13px; color: var(--text2); margin: 0; max-width: 420px; }
+.score-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.score-card { background: rgba(136,135,128,0.07); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 16px; }
+.score-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text2); text-transform: uppercase; margin-bottom: 6px; }
+.score-val { font-family: var(--mono); font-size: 22px; font-weight: 600; line-height: 1; }
+.score-val.red { color: var(--accent); }
+.score-val.amber { color: var(--accent2); }
+.score-val.green { color: var(--ok); }
+.section-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--text2); margin: 0 0 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin-bottom: 1.5rem; }
+.cat-card {
+  background: rgba(136,135,128,0.07);
+  border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.cat-card:hover { border-color: var(--border2); background: rgba(136,135,128,0.13); }
+.cat-card.active { border-color: var(--accent); background: rgba(226,75,74,0.07); }
+.cat-icon { font-size: 18px; margin-bottom: 8px; color: var(--text2); }
+.cat-card.active .cat-icon { color: var(--accent); }
+.cat-name { font-family: var(--mono); font-size: 11px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.cat-count { font-family: var(--mono); font-size: 10px; color: var(--text2); }
+.cat-card.active .cat-count { color: var(--accent); }
+.detail-panel { border: 1px solid var(--border); border-radius: var(--r2); overflow: hidden; margin-bottom: 1.5rem; }
+.detail-header { background: rgba(136,135,128,0.1); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
+.detail-title { font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--text); letter-spacing: 0.04em; }
+.severity-badge { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px; border-radius: 3px; }
+.sev-critical { background: rgba(226,75,74,0.15); color: var(--accent); }
+.sev-high { background: rgba(186,117,23,0.15); color: var(--accent2); }
+.sev-medium { background: rgba(29,158,117,0.12); color: var(--ok); }
+.detail-body { padding: 14px 16px; }
+.data-point-list { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.data-tag { font-family: var(--mono); font-size: 11px; padding: 4px 10px; background: rgba(136,135,128,0.1); border: 1px solid var(--border); border-radius: 3px; color: var(--text); }
+.source-row { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--text2); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); line-height: 1.5; }
+.source-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); white-space: nowrap; padding-top: 1px; }
+.control-note { font-family: var(--mono); font-size: 10px; display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+.control-none { color: var(--accent); }
+.control-partial { color: var(--accent2); }
+.control-some { color: var(--ok); }
+.opsec-bar-wrap { margin-bottom: 1.5rem; }
+.bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.bar-label { font-family: var(--mono); font-size: 11px; color: var(--text2); width: 120px; flex-shrink: 0; }
+.bar-track { flex: 1; height: 6px; background: rgba(136,135,128,0.13); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; background: var(--accent); transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+.bar-fill.amber { background: var(--accent2); }
+.bar-fill.green { background: var(--ok); }
+.bar-pct { font-family: var(--mono); font-size: 11px; color: var(--text); width: 34px; text-align: right; }
+.opt-out-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1.5rem; }
+.opt-card { border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; display: flex; align-items: flex-start; gap: 10px; }
+.opt-icon { font-size: 16px; margin-top: 1px; }
+.opt-name { font-family: var(--mono); font-size: 11px; color: var(--text); margin-bottom: 3px; }
+.opt-status { font-family: var(--mono); font-size: 10px; }
+.opt-hard { color: var(--accent); }
+.opt-moderate { color: var(--accent2); }
+.opt-possible { color: var(--ok); }
+.dossier-footnote { font-size: 11px; color: var(--text3); line-height: 1.6; padding-top: 1rem; border-top: 1px solid var(--border); }
+
+/* ─── REFLECTION ────────────────────────────────────────────── */
+.reflection-body {
+  max-width: 720px;
+  font-size: 0.975rem;
+  line-height: 1.9;
+  color: var(--text2);
+}
+.reflection-body p + p { margin-top: 1.25rem; }
+.reflection-body strong { color: var(--text); font-weight: 500; }
+.reflection-body em { color: var(--accent2); font-style: normal; font-weight: 400; }
+.pull-quote {
+  border-left: 2px solid var(--accent);
+  padding: 0.75rem 1.5rem;
+  margin: 2rem 0;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  color: var(--text);
+  background: rgba(226,75,74,0.04);
+  border-radius: 0 var(--r) var(--r) 0;
+  line-height: 1.7;
+}
+
+/* ─── ACTION STEPS ───────────────────────────────────────────── */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 2rem;
+}
+.action-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 16px;
+  transition: border-color 0.2s;
+}
+.action-card:hover { border-color: var(--border2); }
+.action-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.action-title {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.action-desc {
+  font-size: 0.83rem;
+  color: var(--text2);
+  line-height: 1.7;
+}
+
+/* ─── REFERENCES ─────────────────────────────────────────────── */
+.ref-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+}
+.ref-item {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--text2);
+  line-height: 1.75;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--bg2);
+  transition: background 0.15s;
+}
+.ref-item:last-child { border-bottom: none; }
+.ref-item:hover { background: var(--bg3); }
+.ref-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  flex-shrink: 0;
+  padding-top: 3px;
+  min-width: 22px;
+}
+.ref-text { flex: 1; }
+.ref-text em { font-style: italic; color: var(--text); }
+
+/* ─── FOOTER ─────────────────────────────────────────────────── */
+footer {
+  text-align: center;
+  padding: 2.5rem 2rem;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  border-top: 1px solid var(--border);
+}
+footer span.accent { color: var(--accent); }
+
+/* ─── UTILITIES ──────────────────────────────────────────────── */
+.fade-in { opacity: 0; transform: translateY(18px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.fade-in.visible { opacity: 1; transform: none; }
+
+@media (max-width: 720px) {
+  .research-grid { grid-template-columns: 1fr; }
+  .research-cell.span2 { grid-column: span 1; }
+  .opt-out-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: clamp(3rem, 18vw, 6rem); }
+  .sec-title { font-size: clamp(2.5rem, 12vw, 5rem); }
+  nav { padding: 0 1rem; }
+  .nav-links a { padding: 0 8px; font-size: 9px; }
+  section { padding: 4rem 1.25rem 5rem; }
+}
+
+/* ── IMAGE BLOCKS ────────────────────────────────────────────── */
+.hero-img-strip {
+  position: absolute;
+  right: 0; top: 0;
+  width: 38%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-img-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  opacity: 0.18;
+  filter: grayscale(100%) contrast(1.2);
+  mask-image: linear-gradient(to right, transparent 0%, black 40%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 40%);
+}
+
+.section-img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  border-radius: var(--r2);
+  opacity: 0.55;
+  filter: grayscale(80%) contrast(1.1);
+  margin-bottom: 2.5rem;
+  display: block;
+  border: 1px solid var(--border);
+}
+
+.img-caption {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-top: -2rem;
+  margin-bottom: 2rem;
+  text-align: right;
+  padding-right: 4px;
+}
+
+.reflection-img-wrap {
+  float: right;
+  width: 280px;
+  margin: 0 0 1.5rem 2rem;
+}
+.reflection-img-wrap img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: var(--r2);
+  opacity: 0.5;
+  filter: grayscale(70%) contrast(1.1);
+  border: 1px solid var(--border);
+}
+.reflection-img-wrap figcaption {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-top: 6px;
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .hero-img-strip { display: none; }
+  .reflection-img-wrap { float: none; width: 100%; margin: 0 0 1.5rem 0; }
+  .section-img { height: 180px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ── NAV ─────────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-logo">
+    <span class="dot"></span>
+    The Invisible Market
+  </div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#research">Research</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#quickfacts">Quick Facts</a></li>
+    <li><a href="#reflection">Reflection</a></li>
+    <li><a href="#references">References</a></li>
+  </ul>
+</nav>
+
+<!-- ── HOME ────────────────────────────────────────────────────── -->
+<section id="home">
+  <div class="scanline-deco"></div>
+  <div class="hero-img-strip">
+    <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&q=80&auto=format&fit=crop" alt="Server room infrastructure" loading="lazy">
+  </div>
+  <div class="hero-eyebrow">EME 4390: Digital Identity | Capstone Project</div>
+  <h1 class="hero-title">
+    <span class="line-red">THE</span><br>
+    INVISIBLE<br>
+    <span class="line-dim">MARKET</span>
+  </h1>
+  <p class="hero-body">
+    You have never consented to being a product. Yet right now, thousands of companies
+    are buying and selling detailed profiles of your behavior, location, health, finances,
+    and relationships, without your knowledge and with almost no legal obligation to stop.
+    This is the data broker industry, and it operates entirely in the open.
+  </p>
+  <div class="hero-author">By Hayden Finney &nbsp;·&nbsp; University of South Florida &nbsp;·&nbsp; EME 4390</div>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="stat-num">4,000+</span>
+      <span class="stat-label">Active data brokers</span>
+    </div>
+    <div class="hero-stat">
+      <span class="stat-num">$272B</span>
+      <span class="stat-label">Industry revenue (2023)</span>
+    </div>
+    <div class="hero-stat">
+      <span class="stat-num">~4%</span>
+      <span class="stat-label">True opt-out rate</span>
+    </div>
+    <div class="hero-stat">
+      <span class="stat-num">$0.0005</span>
+      <span class="stat-label">Avg. price per profile</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── RESEARCH ─────────────────────────────────────────────────── -->
+<section id="research" class="fade-in">
+  <div class="sec-tag">02 / Research</div>
+  <h2 class="sec-title">FOLLOW<br>THE DATA</h2>
+  <p class="sec-sub">Background, current evidence, and why it matters for everyone in the Tampa Bay area and beyond.</p>
+
+  <img class="section-img" src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=1200&q=80&auto=format&fit=crop" alt="Data center network cables" loading="lazy">
+  <p class="img-caption">Source: Unsplash / Taylor Vick</p>
+
+  <div class="research-grid">
+
+    <!-- Background -->
+    <div class="research-cell span2">
+      <div class="cell-label">Background</div>
+      <h3 class="cell-h">What is a Data Broker?</h3>
+      <div class="cell-body">
+        <p>A <strong>data broker</strong> (also called an information broker or data reseller) is a company whose primary business model is collecting personal information about individuals, aggregating it into detailed profiles, and selling or licensing those profiles to third parties. Unlike social media platforms, which at least give you a free service in exchange for your data, most people have never heard of the companies trading their information and have had no direct relationship with them whatsoever.</p>
+        <p>The industry traces its commercial roots to the 1970s, when direct mail companies began renting mailing lists. The digital revolution transformed a relatively niche marketing tool into a global surveillance infrastructure. Today, a single broker like <strong>Acxiom</strong> claims to hold data on over 2.5 billion people , more than one in every three humans alive , with approximately 10,000 data attributes per person. Brokers ingest data from hundreds of sources: public records (court filings, property deeds, voter registrations), loyalty programs, mobile app SDK data, credit card networks, and purchases from other data brokers.</p>
+        <p>The resulting profiles are used for <strong>targeted advertising</strong>, but also for credit underwriting, tenant screening, employment background checks, law enforcement investigations, and the construction of predictive "risk scores" that can quietly affect whether you're approved for a loan, offered a job, or flagged as a threat.</p>
+      </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="research-cell">
+      <div class="cell-label">Timeline</div>
+      <h3 class="cell-h">How We Got Here</h3>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-year">1970s to 80s</div>
+          <div class="tl-text"><strong>Direct mail lists</strong> become a commercial product. Metromail and Donnelley Marketing lead the early industry.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">1996</div>
+          <div class="tl-text">Acxiom lists on the NYSE. The <strong>Telecommunications Act</strong> creates the concept of "customer proprietary network information," an early privacy battleground.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2000s</div>
+          <div class="tl-text">Behavioral tracking cookies proliferate. <strong>Google and Facebook</strong> begin building surveillance-based ad platforms. DoubleClick (acq. by Google, 2008) pioneers cross-site tracking.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2014</div>
+          <div class="tl-text">FTC releases its landmark <em>Data Broker Report</em>, calling the industry "largely invisible to consumers" and recommending legislation. Congress does not act.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2018</div>
+          <div class="tl-text">The <strong>Cambridge Analytica scandal</strong> exposes that Facebook data on 87 million users was harvested without consent and weaponized for political profiling. The EU's <strong>GDPR</strong> goes into effect.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-year">2020 to present</div>
+          <div class="tl-text"><strong>Clearview AI</strong> scrapes 3 billion+ faces from the public web. Location data from period-tracking apps is sold and used post-Dobbs. U.S. still has no federal privacy law.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Current Evidence -->
+    <div class="research-cell">
+      <div class="cell-label">Current Evidence</div>
+      <h3 class="cell-h">The Situation Today</h3>
+      <div class="cell-body">
+        <p>The Privacy Rights Clearinghouse database tracks more than <strong>4,000 active data brokers</strong> operating in the United States. The global data broker market was valued at approximately <strong>$272 billion in 2023</strong> and is projected to exceed $365 billion by 2029 (Statista, 2023).</p>
+        <p>A 2023 Pew Research Center survey found that <strong>81% of Americans</strong> feel they have little or no control over the data companies collect about them, yet fewer than 10% have ever attempted to remove their data from a broker site , and those who try often find the process deliberately difficult or ineffective.</p>
+        <p>After the Supreme Court's <em>Dobbs v. Jackson</em> decision in 2022, researchers and journalists documented cases of <strong>location data from period-tracking apps</strong> being sold to data brokers and potentially accessible to law enforcement. The Wall Street Journal reported that <strong>SafeGraph sold location data</strong> pinpointing visits to Planned Parenthood clinics , illustrating how data originally collected for ad targeting can be repurposed in deeply personal ways.</p>
+        <p>On the law enforcement side, the <strong>Fog of War</strong> investigative series found that police departments in Florida and across the U.S. were purchasing location data from brokers to circumvent the warrant requirements established in <em>Carpenter v. United States</em> (2018).</p>
+      </div>
+    </div>
+
+    <!-- Implications -->
+    <div class="research-cell span2">
+      <div class="cell-label">Implications</div>
+      <h3 class="cell-h">Why You Should Care</h3>
+      <ul class="implications-list">
+        <li class="impl-item"><i class="ti ti-scale"></i><div><strong>Discrimination by algorithm.</strong> Predictive scores derived from data broker profiles , for insurance, credit, employment, and housing , can encode and amplify racial, socioeconomic, and geographic biases. You cannot see or contest most of these scores.</div></li>
+        <li class="impl-item"><i class="ti ti-shield-lock"></i><div><strong>Erosion of Fourth Amendment protections.</strong> Courts have held that data you voluntarily share with third parties loses constitutional protection (the "third-party doctrine"). Data brokers exploit this gap to sell location histories, communication patterns, and behavioral profiles directly to law enforcement without warrants.</div></li>
+        <li class="impl-item"><i class="ti ti-heart-rate-monitor"></i><div><strong>Health data leaks beyond HIPAA.</strong> The Health Insurance Portability and Accountability Act (HIPAA) only covers "covered entities" like hospitals and insurers. Period-tracking apps, fitness trackers, symptom checkers, and mental health apps are entirely exempt. This health-adjacent data flows freely to brokers.</div></li>
+        <li class="impl-item"><i class="ti ti-users"></i><div><strong>Shadow profiles on non-users.</strong> Facebook and others build detailed profiles on people who have <em>never</em> created an account, using contact data uploaded by others. You cannot opt out of data you don't know exists.</div></li>
+        <li class="impl-item"><i class="ti ti-bulb"></i><div><strong>What you can do.</strong> Use opt-out aggregators like <strong>DeleteMe</strong> or <strong>Privacy Bee</strong>. Invoke your CCPA rights if you are a California resident. Support federal privacy legislation. Install browser extensions like uBlock Origin. Use a VPN, and review app permissions regularly , especially location access.</div></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── EXAMPLES ─────────────────────────────────────────────────── -->
+<section id="examples" class="fade-in">
+  <div class="sec-tag">03 / Examples</div>
+  <h2 class="sec-title">CAUGHT<br>IN THE ACT</h2>
+  <p class="sec-sub">Real-world cases where data broker practices became impossible to ignore.</p>
+
+  <img class="section-img" src="https://images.unsplash.com/photo-1563986768609-322da13575f3?w=1200&q=80&auto=format&fit=crop" alt="Lock on digital screen" loading="lazy">
+  <p class="img-caption">Source: Unsplash / Franck</p>
+
+  <div class="examples-grid">
+
+    <div class="example-card">
+      <div class="ex-badge">
+        <span class="ex-source">Facebook / Cambridge Analytica (2018)</span>
+        <span class="ex-type type-scandal">Scandal</span>
+      </div>
+      <div class="ex-body">
+        <div class="ex-title">87 Million Profiles, One Election</div>
+        <p class="ex-desc">Cambridge Analytica harvested data from 87 million Facebook users through a personality quiz app. The data was used to build psychographic profiles and target voters with tailored political messaging during the 2016 U.S. election. This was not a hack; it was permitted by Facebook's API terms at the time. The scandal prompted global conversation about the weaponization of personal data, though U.S. legislation never followed.</p>
+        <a class="ex-link" href="https://www.nytimes.com/2018/03/17/us/politics/cambridge-analytica-trump-campaign.html" target="_blank">NYT coverage <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-badge">
+        <span class="ex-source">Clearview AI (2020 to present)</span>
+        <span class="ex-type type-scandal">Scandal</span>
+      </div>
+      <div class="ex-body">
+        <div class="ex-title">3 Billion Faces, No Consent</div>
+        <p class="ex-desc">Clearview AI scraped more than 3 billion photos from social media, news sites, and public web pages to build a facial recognition database sold primarily to law enforcement. Neither individuals nor platforms were asked for permission. Several countries found the practice illegal under GDPR and BIPA, but Clearview continues operating in the United States under a First Amendment defense. A 2022 settlement requires it to stop selling data to private companies, but not to police.</p>
+        <a class="ex-link" href="https://www.nytimes.com/2020/01/18/technology/clearview-privacy-facial-recognition.html" target="_blank">NYT coverage <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-badge">
+        <span class="ex-source">SafeGraph / Period Tracking Apps (2022)</span>
+        <span class="ex-type type-scandal">Scandal</span>
+      </div>
+      <div class="ex-body">
+        <div class="ex-title">Reproductive Health Data for Sale</div>
+        <p class="ex-desc">Following the Dobbs ruling, Motherboard (Vice) and other outlets revealed that data broker SafeGraph was selling location data showing visits to Planned Parenthood clinics for as little as $160. Period-tracking apps including Flo faced scrutiny for sharing menstrual cycle data with third parties. The episode demonstrated that data collected for health and wellness purposes has essentially no protection from commercial exploitation.</p>
+        <a class="ex-link" href="https://www.vice.com/en/article/planned-parenthood-location-data-abortion/" target="_blank">Vice / Motherboard <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-badge">
+        <span class="ex-source">CCPA, California (2020)</span>
+        <span class="ex-type type-law">Law</span>
+      </div>
+      <div class="ex-body">
+        <div class="ex-title">America's Strongest Privacy Law</div>
+        <p class="ex-desc">The California Consumer Privacy Act (CCPA) and its successor CPRA give California residents the right to know what data is collected, request deletion, and opt out of the sale of their data. It is the strongest consumer privacy law in the United States. Critics note significant loopholes: companies frequently reclassify "selling" data as "sharing" it, sidestepping the opt-out requirement. Most Americans outside California have no comparable rights.</p>
+        <a class="ex-link" href="https://oag.ca.gov/privacy/ccpa" target="_blank">California AG <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-badge">
+        <span class="ex-source">FTC Report (2014 and 2023)</span>
+        <span class="ex-type type-law">Regulation</span>
+      </div>
+      <div class="ex-body">
+        <div class="ex-title">A Decade of Recommendations, No Law</div>
+        <p class="ex-desc">The FTC published a landmark 2014 report documenting nine major data brokers and their practices, calling the industry "largely invisible to consumers" and recommending Congress pass legislation requiring a centralized opt-out mechanism. Ten years later, a 2023 FTC follow-up report found conditions largely unchanged. The United States remains one of the few developed nations without a comprehensive federal data privacy law.</p>
+        <a class="ex-link" href="https://www.ftc.gov/reports/data-brokers-call-transparency-accountability" target="_blank">FTC report <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+    <div class="example-card">
+      <div class="ex-badge">
+        <span class="ex-source">Fog of War, The Markup (2022)</span>
+        <span class="ex-type type-practice">Practice</span>
+      </div>
+      <div class="ex-body">
+        <div class="ex-title">Police Buying What Warrants Would Block</div>
+        <p class="ex-desc">Investigative outlet The Markup documented how dozens of law enforcement agencies in Florida and other states were purchasing location history from data brokers as a workaround to the warrant requirement established by the Supreme Court in Carpenter v. United States (2018). Because brokers are private companies selling commercial data, police can buy it without judicial oversight , creating a de facto surveillance network funded by ad-tech infrastructure.</p>
+        <a class="ex-link" href="https://themarkup.org/privacy/2022/04/06/the-government-cant-get-your-location-without-a-warrant-unless-it-buys-the-data" target="_blank">The Markup <i class="ti ti-external-link"></i></a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── QUICK FACTS ───────────────────────────────────────────────── -->
+<section id="quickfacts" class="fade-in">
+  <div class="sec-tag">04 / Quick Facts</div>
+  <h2 class="sec-title">YOUR<br>DOSSIER</h2>
+  <p class="sec-sub">An interactive breakdown of what corporations actually know about you, and how little control you have over it.</p>
+
+  <div class="dossier-embed">
+    <!-- Embedded interactive dossier artifact -->
+    <div class="dossier-wrap">
+      <div class="dossier-header">
+        <div class="dossier-tag"><span class="pulse-dot"></span> Live profile, always updating</div>
+        <h3 class="dossier-title">Your Data Broker Dossier</h3>
+        <p class="dossier-sub">What corporations actually know about you, and how little you can do about it.</p>
+      </div>
+      <div class="score-row">
+        <div class="score-card"><div class="score-label">Data brokers active</div><div class="score-val red" id="broker-count">0</div></div>
+        <div class="score-card"><div class="score-label">Data points collected</div><div class="score-val red" id="point-count">0</div></div>
+        <div class="score-card"><div class="score-label">Avg. profile price</div><div class="score-val amber">$0.0005</div></div>
+        <div class="score-card"><div class="score-label">True opt-out rate</div><div class="score-val green">~4%</div></div>
+      </div>
+      <div class="section-label">Select a data category to inspect</div>
+      <div class="category-grid" id="cat-grid"></div>
+      <div class="detail-panel" id="detail-panel" style="display:none">
+        <div class="detail-header">
+          <span class="detail-title" id="detail-title">...</span>
+          <span class="severity-badge" id="detail-severity">...</span>
+        </div>
+        <div class="detail-body">
+          <ul class="data-point-list" id="detail-tags"></ul>
+          <div class="source-row"><span class="source-label">Sources</span><span id="detail-sources"></span></div>
+          <div class="control-note" id="detail-control"></div>
+        </div>
+      </div>
+      <div class="section-label">How exposed is each layer?</div>
+      <div class="opsec-bar-wrap" id="bar-wrap"></div>
+      <div class="section-label">Opt-out: how hard is it really?</div>
+      <div class="opt-out-grid" id="opt-grid"></div>
+      <div class="dossier-footnote">
+        Sources: FTC Data Broker Report (2014, 2023), Pew Research Center "Americans and Privacy" (2023), IBM Cost of a Data Breach Report (2023), EPIC.org, Privacy Rights Clearinghouse. Data broker count estimates from Privacy Rights Clearinghouse database (~4,000 active brokers). Average profile price from Cracked Labs "Corporate Surveillance in Everyday Life" (2017). True opt-out rate estimate from Consumer Reports (2022).
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── REFLECTION ───────────────────────────────────────────────── -->
+<section id="reflection" class="fade-in">
+  <div class="sec-tag">05 / Personal Reflection</div>
+  <h2 class="sec-title">WHAT I<br>LEARNED</h2>
+  <p class="sec-sub">A personal response to the data broker issue: why I chose it, what I found, and what it changed for me.</p>
+
+  <div class="reflection-body">
+    <figure class="reflection-img-wrap">
+      <img src="https://images.unsplash.com/photo-1510511459019-5dda7724fd87?w=600&q=80&auto=format&fit=crop" alt="CCTV surveillance camera" loading="lazy">
+      <figcaption>Source: Unsplash / Scott Webb</figcaption>
+    </figure>
+    <p>I came to this topic from a specific angle. My background in cybersecurity and IT means that surveillance infrastructure isn't exactly new territory for me , I've read about tracking pixels, browser fingerprinting, and OSINT methodology in purely technical contexts. But researching data brokers as a <em>civil rights issue</em> rather than a technical puzzle forced me to sit with something I had been mostly abstracting away: this affects real people in concrete, material ways, and most of them have no idea it's happening.</p>
+
+    <p>The statistic that stays with me is the opt-out rate. <strong>Approximately 4% of people who try to remove themselves from data broker databases actually succeed in any meaningful way.</strong> The other 96% either give up because the process is deliberately arduous , many brokers require a notarized letter, a government ID, and individual requests to hundreds of companies , or they succeed temporarily, only to be re-listed within 90 days when brokers refresh their data from the original sources. The system is not designed to respect your preferences. It is designed to exhaust your ability to enforce them.</p>
+
+    <div class="pull-quote">
+      "The problem isn't that people don't care about privacy. The problem is that the infrastructure for not caring has been made default, automatic, and nearly invisible."
+    </div>
+
+    <p>What genuinely surprised me during my research was how thoroughly the data broker industry has insulated itself from meaningful oversight. The FTC identified the problem in detail <em>in 2014</em>. Their 2023 follow-up report found the situation had not materially improved. In the intervening decade, the industry's revenue roughly tripled. Regulatory recommendations that went unimplemented became industry growth opportunities.</p>
+
+    <p>The Dobbs-era period tracking revelations were a turning point in how I contextualize this issue. I had mentally filed data broker concerns under "annoying targeted ads." Seeing the same infrastructure used to expose reproductive health decisions to commercial databases and potentially to law enforcement made it impossible to keep framing this as a marketing problem. <strong>Data broker profiles are infrastructure for discrimination and surveillance, dressed up as a business model.</strong></p>
+
+    <p>As someone studying information systems with a cybersecurity minor at USF, and working in enterprise IT, I think about threat models regularly. What this project clarified for me is that the threat isn't always external actors breaking in , sometimes it's the legal, commercial architecture of the internet itself. The surveillance economy isn't a side effect of tech. It's the business model. Treating it as a technical problem you can opt out of with a VPN misses the structural reality: individual countermeasures exist against a backdrop of systems that treat your data as a raw material with no inherent owner.</p>
+
+    <p>The most useful thing I can take away, and pass on to anyone who reads this site, is that <strong>privacy is a collective problem requiring collective solutions</strong>. Individual opt-outs are worth doing, but they don't change the underlying market. What changes it is federal legislation with real enforcement teeth, transparency requirements that let people see their own profiles, and a cultural shift toward treating personal data as something that belongs to the person it describes.</p>
+
+    <hr class="rule">
+    <h3 style="font-family:var(--display);font-size:1.5rem;letter-spacing:0.04em;color:var(--text);margin-bottom:1.5rem;">Recommended Action Steps</h3>
+    <div class="action-grid">
+      <div class="action-card">
+        <div class="action-num">01 / Individual</div>
+        <div class="action-title">Request Opt-Outs</div>
+        <p class="action-desc">Use services like DeleteMe, Privacy Bee, or Kanary to submit mass opt-out requests. Set a calendar reminder to repeat every 90 days. Prioritize high-risk brokers: Spokeo, Whitepages, Intelius, Acxiom, LexisNexis.</p>
+      </div>
+      <div class="action-card">
+        <div class="action-num">02 / Technical</div>
+        <div class="action-title">Harden Your Footprint</div>
+        <p class="action-desc">Install uBlock Origin. Use Firefox with strict tracking protection. Review app permissions , revoke location access for apps that don't need it. Use a VPN from a no-log provider on mobile networks. Freeze your credit bureau files.</p>
+      </div>
+      <div class="action-card">
+        <div class="action-num">03 / Civic</div>
+        <div class="action-title">Support Federal Law</div>
+        <p class="action-desc">Contact your representatives about the American Privacy Rights Act or similar legislation. Support organizations like EFF, EPIC, and Consumer Reports that are actively lobbying for comprehensive federal privacy protections.</p>
+      </div>
+      <div class="action-card">
+        <div class="action-num">04 / Community</div>
+        <div class="action-title">Spread Awareness</div>
+        <p class="action-desc">Most people don't know this industry exists. Share this site. Talk about it. The data broker industry's greatest advantage is obscurity , the industry literally lobbied against an FTC proposal that would have simply required brokers to list themselves in a public registry.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── REFERENCES ────────────────────────────────────────────────── -->
+<section id="references" class="fade-in">
+  <div class="sec-tag">06 / References</div>
+  <h2 class="sec-title">SOURCES</h2>
+  <p class="sec-sub">All sources in APA 7th edition format.</p>
+
+  <ol class="ref-list">
+    <li class="ref-item"><span class="ref-num">[1]</span><span class="ref-text">Federal Trade Commission. (2014). <em>Data brokers: A call for transparency and accountability.</em> U.S. Federal Trade Commission. https://www.ftc.gov/reports/data-brokers-call-transparency-accountability</span></li>
+    <li class="ref-item"><span class="ref-num">[2]</span><span class="ref-text">Federal Trade Commission. (2023). <em>Protecting consumers in the modern information economy.</em> U.S. Federal Trade Commission. https://www.ftc.gov/business-guidance/privacy-security/consumer-privacy</span></li>
+    <li class="ref-item"><span class="ref-num">[3]</span><span class="ref-text">Auxier, B., Rainie, L., Anderson, M., Perrin, A., Kumar, M., & Turner, E. (2023). <em>Americans and privacy: Concerned, confused and feeling lack of control over their personal information.</em> Pew Research Center. https://www.pewresearch.org/internet/2023/10/19/how-americans-think-about-data-privacy/</span></li>
+    <li class="ref-item"><span class="ref-num">[4]</span><span class="ref-text">Mayer-Schönberger, V., & Cukier, K. (2013). <em>Big data: A revolution that will transform how we live, work, and think.</em> Houghton Mifflin Harcourt.</span></li>
+    <li class="ref-item"><span class="ref-num">[5]</span><span class="ref-text">Cracked Labs. (2017). <em>Corporate surveillance in everyday life: How companies collect, combine, analyze, trade, and use personal data on billions.</em> Cracked Labs. https://crackedlabs.org/en/corporate-surveillance</span></li>
+    <li class="ref-item"><span class="ref-num">[6]</span><span class="ref-text">Valentino-DeVries, J., Singer, N., Keller, M. H., & Krolik, A. (2018, December 10). Your apps know where you were last night, and they're not keeping it secret. <em>The New York Times.</em> https://www.nytimes.com/interactive/2018/12/10/business/location-data-privacy-apps.html</span></li>
+    <li class="ref-item"><span class="ref-num">[7]</span><span class="ref-text">Haskins, C. (2020, January 18). How a secretive startup called Clearview AI built a facial recognition tool that could end your privacy as we know it. <em>BuzzFeed News.</em></span></li>
+    <li class="ref-item"><span class="ref-num">[8]</span><span class="ref-text">Hill, K. (2020, January 18). The secretive company that might end privacy as we know it. <em>The New York Times.</em> https://www.nytimes.com/2020/01/18/technology/clearview-privacy-facial-recognition.html</span></li>
+    <li class="ref-item"><span class="ref-num">[9]</span><span class="ref-text">Gilman, M., & Green, R. (2019). The surveillance gap: The harms of extreme privacy and data marginalization. <em>New York University Review of Law and Social Change, 42</em>(2), 253–307.</span></li>
+    <li class="ref-item"><span class="ref-num">[10]</span><span class="ref-text">The Markup. (2022, April 6). The government can't get your location without a warrant — unless it buys the data. <em>The Markup.</em> https://themarkup.org/privacy/2022/04/06/the-government-cant-get-your-location-without-a-warrant-unless-it-buys-the-data</span></li>
+    <li class="ref-item"><span class="ref-num">[11]</span><span class="ref-text">Merrill, J. B., & Tobin, A. (2022, July 1). Facebook is receiving sensitive medical information from hospital websites. <em>The Markup.</em> https://themarkup.org/pixel-hunt/2022/06/16/facebook-is-receiving-sensitive-medical-information-from-hospital-websites</span></li>
+    <li class="ref-item"><span class="ref-num">[12]</span><span class="ref-text">IBM Security. (2023). <em>Cost of a data breach report 2023.</em> IBM Corporation. https://www.ibm.com/reports/data-breach</span></li>
+    <li class="ref-item"><span class="ref-num">[13]</span><span class="ref-text">Statista Research Department. (2023). <em>Data broker market size worldwide 2023–2029.</em> Statista. https://www.statista.com/statistics/1228904/data-broker-market-size-us/</span></li>
+    <li class="ref-item"><span class="ref-num">[14]</span><span class="ref-text">Privacy Rights Clearinghouse. (2023). <em>Data broker database.</em> Privacy Rights Clearinghouse. https://privacyrightsclearinghouse.org/data-brokers/</span></li>
+    <li class="ref-item"><span class="ref-num">[15]</span><span class="ref-text">Carpenter v. United States, 585 U.S. 296 (2018).</span></li>
+  </ol>
+</section>
+
+<footer>
+  <span>The Invisible Market</span> &nbsp;·&nbsp;
+  EME 4390: Digital Identity &nbsp;·&nbsp;
+  University of South Florida &nbsp;·&nbsp;
+  <span class="accent">Hayden Finney</span> &nbsp;·&nbsp; 2024 to 2025
+</footer>
+
+<!-- ── SCRIPTS ────────────────────────────────────────────────────── -->
+<script>
+/* ── Dossier data ──────────────────────────────────────────────── */
+const categories = [
+  { id:'identity', name:'Identity', icon:'ti-id', count:47, severity:'critical',
+    tags:['Full legal name','SSN fragments','DOB','Home address history','Email addresses','Phone numbers','IP address log','Device fingerprint','Face recognition ID'],
+    sources:'Credit bureaus (Equifax, Experian, TransUnion), USPS change-of-address, public records, DMV data purchases, social media scraping.',
+    control:'none', controlLabel:'No meaningful opt-out. Sold between 4,000+ brokers' },
+  { id:'location', name:'Location', icon:'ti-map-pin', count:38, severity:'critical',
+    tags:['Real-time GPS','Home/work inference','Store visits','Travel patterns','Nighttime location','Political rally attendance','Church/clinic visits'],
+    sources:'Mobile ad SDKs embedded in free apps, carrier data sales, Wi-Fi probe requests, Bluetooth beacons, "precise location" permissions.',
+    control:'none', controlLabel:'No opt-out. Ad SDKs are in ~87% of free apps' },
+  { id:'financial', name:'Financial', icon:'ti-credit-card', count:52, severity:'critical',
+    tags:['Credit score','Purchase history','Spending categories','Income estimate','Debt levels','Subscription list','Gambling behavior','Charitable donations'],
+    sources:'Bank data sales (legal under Gramm-Leach-Bliley exceptions), loyalty programs, retailer data sharing, credit card network analytics.',
+    control:'partial', controlLabel:'Partial. Credit bureau opt-outs exist but not card network data' },
+  { id:'behavioral', name:'Behavioral', icon:'ti-activity', count:89, severity:'critical',
+    tags:['Search queries','Browse history','App usage time','YouTube watch time','Content dwell time','Scroll patterns','Click heatmaps','Ad engagement rate','A/B test cohorts'],
+    sources:'Google (Chrome, Android, Search), Meta Pixel on third-party sites, browser fingerprinting, cookie syncing between ad networks.',
+    control:'none', controlLabel:'No real opt-out. Server-side tracking bypasses browser controls' },
+  { id:'social', name:'Social Graph', icon:'ti-users', count:31, severity:'high',
+    tags:['Contact list uploads','"Shadow profiles"','Relationship status','Political affiliation inference','Religious affiliation inference','Group memberships','Event attendance'],
+    sources:"Meta's contact upload feature, LinkedIn graph, Twitter/X follower analysis. Shadow profiles built on non-users from others' uploads.",
+    control:'none', controlLabel:'No opt-out. Shadow profiles built without your consent' },
+  { id:'health', name:'Health Proxies', icon:'ti-heart-rate-monitor', count:28, severity:'high',
+    tags:['Pharmacy purchases','Fitness tracker data','Period tracking','Sleep data','Mental health app usage','Weight changes','Search symptoms','Insurance claim codes'],
+    sources:'Pharmacy loyalty programs, fitness app data sales, HIPAA covers only covered entities. Health apps are exempt, symptoms inferred from search.',
+    control:'partial', controlLabel:'Partial. HIPAA exemptions leave most health apps unprotected' },
+  { id:'predictive', name:'Predictive Scores', icon:'ti-chart-line', count:19, severity:'high',
+    tags:['Creditworthiness score','Employment risk score','Eviction risk score','Insurance risk tier','Parenting score','Consumer segment label','Voting propensity score'],
+    sources:"Acxiom, LexisNexis, CoreLogic, Sift, Zestimate. These scores are derived, not collected from you directly, and you can't see or contest most of them.",
+    control:'none', controlLabel:'No opt-out or visibility into most derived scores' },
+  { id:'biometric', name:'Biometric', icon:'ti-fingerprint', count:14, severity:'critical',
+    tags:['Facial geometry (Meta/Clearview)','Voiceprint (Alexa/Siri logs)','Gait recognition','Typing cadence','Mouse movement fingerprint','Retina (Apple FaceID)'],
+    sources:'Clearview AI (3B+ face database from public web), Meta photo tagging, Amazon/Apple voice assistant logs, behavioral biometrics from fraud detection SDKs.',
+    control:'none', controlLabel:'Virtually no opt-out. Clearview data deletion requests rarely succeed' }
+];
+const bars = [
+  { label:'Surface web', pct:94, color:'red' }, { label:'Mobile apps', pct:87, color:'red' },
+  { label:'Ad networks', pct:79, color:'red' }, { label:'ISP-level', pct:71, color:'amber' },
+  { label:'With VPN', pct:48, color:'amber' }, { label:'Tor + Hardening', pct:22, color:'green' },
+  { label:'Air-gapped', pct:4, color:'green' }
+];
+const optOuts = [
+  { icon:'ti-building', name:'Data broker opt-out', status:'hard', label:'~4,000 brokers. Manual. Re-added after 90 days.' },
+  { icon:'ti-toggle-right', name:'"Do Not Sell" (CCPA)', status:'moderate', label:'CA residents only. Firms reclassify as "sharing".' },
+  { icon:'ti-cookie', name:'Cookie opt-out', status:'moderate', label:'Only covers cookie-based tracking. Fingerprinting bypasses.' },
+  { icon:'ti-device-mobile', name:'App tracking (ATT)', status:'moderate', label:'iOS only. Many apps use server-side workarounds.' },
+  { icon:'ti-face-id', name:'Biometric databases', status:'hard', label:'No federal law. Clearview denies most removal requests.' },
+  { icon:'ti-user-x', name:'Shadow profiles', status:'hard', label:"Built from others' data. You cannot opt out if you never joined." }
+];
+
+function animateCount(el, target, duration) {
+  let start = 0, step = target / (duration / 16);
+  let timer = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.round(start).toLocaleString();
+    if (start >= target) clearInterval(timer);
+  }, 16);
+}
+
+function buildGrid() {
+  const grid = document.getElementById('cat-grid');
+  grid.innerHTML = '';
+  categories.forEach(cat => {
+    const card = document.createElement('div');
+    card.className = 'cat-card';
+    card.setAttribute('tabindex','0'); card.setAttribute('role','button');
+    card.innerHTML = `<div class="cat-icon"><i class="ti ${cat.icon}"></i></div><div class="cat-name">${cat.name}</div><div class="cat-count">${cat.count} data points</div>`;
+    card.addEventListener('click', () => showDetail(cat, card));
+    card.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') showDetail(cat, card); });
+    grid.appendChild(card);
+  });
+}
+
+function showDetail(cat, cardEl) {
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('active'));
+  cardEl.classList.add('active');
+  const panel = document.getElementById('detail-panel');
+  const sevMap = { critical:{cls:'sev-critical',label:'Critical'}, high:{cls:'sev-high',label:'High'}, medium:{cls:'sev-medium',label:'Medium'} };
+  const sev = sevMap[cat.severity];
+  document.getElementById('detail-title').textContent = cat.name.toUpperCase() + ' data profile';
+  const badge = document.getElementById('detail-severity');
+  badge.className = 'severity-badge ' + sev.cls; badge.textContent = sev.label;
+  document.getElementById('detail-tags').innerHTML = cat.tags.map(t => `<li><span class="data-tag">${t}</span></li>`).join('');
+  document.getElementById('detail-sources').textContent = cat.sources;
+  const cEl = document.getElementById('detail-control');
+  const cMap = { none:['control-none','ti-lock-x','No user control'], partial:['control-partial','ti-lock-pause','Limited control'], some:['control-some','ti-lock-check','Some control available'] };
+  const [cls,ico,lbl] = cMap[cat.control];
+  cEl.className='control-note '+cls;
+  cEl.innerHTML = `<i class="ti ${ico}"></i> ${lbl}: ${cat.controlLabel}`;
+  panel.style.display = 'block';
+  setTimeout(() => panel.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50);
+}
+
+function buildBars() {
+  const wrap = document.getElementById('bar-wrap');
+  wrap.innerHTML = '';
+  bars.forEach(b => {
+    const row = document.createElement('div');
+    row.className = 'bar-row';
+    row.innerHTML = `<span class="bar-label">${b.label}</span><div class="bar-track"><div class="bar-fill ${b.color}" id="bar-${b.label.replace(/\W/g,'')}" style="width:0%"></div></div><span class="bar-pct">${b.pct}%</span>`;
+    wrap.appendChild(row);
+  });
+  setTimeout(() => {
+    bars.forEach(b => {
+      const el = document.getElementById('bar-' + b.label.replace(/\W/g,''));
+      if (el) el.style.width = b.pct + '%';
+    });
+  }, 300);
+}
+
+function buildOptOuts() {
+  const grid = document.getElementById('opt-grid');
+  const sMap = { hard:['opt-hard','ti-x','Near-impossible'], moderate:['opt-moderate','ti-adjustments-horizontal','Difficult'], possible:['opt-possible','ti-check','Possible'] };
+  grid.innerHTML = optOuts.map(o => {
+    const [cls,ico,lbl] = sMap[o.status];
+    return `<div class="opt-card"><i class="ti ${o.icon} opt-icon" style="color:var(--text3)"></i><div><div class="opt-name">${o.name}</div><div class="opt-status ${cls}"><i class="ti ${ico}" style="font-size:10px"></i> ${lbl}</div><div style="font-size:11px;color:var(--text2);margin-top:3px;line-height:1.5">${o.label}</div></div></div>`;
+  }).join('');
+}
+
+buildGrid(); buildBars(); buildOptOuts();
+setTimeout(() => {
+  animateCount(document.getElementById('broker-count'), 4000, 1200);
+  animateCount(document.getElementById('point-count'), 72000, 1600);
+}, 600);
+
+/* ── Nav active state ───────────────────────────────────────────── */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => observer.observe(s));
+
+/* ── Fade-in on scroll ──────────────────────────────────────────── */
+const fadeEls = document.querySelectorAll('.fade-in');
+const fadeObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08 });
+fadeEls.forEach(el => fadeObs.observe(el));
+</script>
+</body>
+</html>
